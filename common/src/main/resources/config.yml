@@ -516,11 +516,18 @@ use-absolute-position: false
 disable-proxy-communication: false
 
 # How long should we wait before giving up pinging a server (for checking if its online and player count)
-# This only applies if you are running Velocity.
+# This only applies if you are running Velocity. Requires a proxy restart to apply.
 # If left at the default value of 0 (or changed to a negative value), it will use `read-timeout` in velocity.toml
 # This is in seconds. Decimals are supported.
 #  Default: 0 (uses read-timeout from the velocity config)
 ping-timeout: 0
+
+# The protocol version to report when pinging backend servers.
+# Use if you are unable to remove something from the backend server that messes up the ping
+#  response if it receives the wrong protocol version
+# This only works on Velocity. Requires a proxy restart to apply.
+#  Default: -1
+ping-protocol-version: -1
 
 # Should we accept messages from send-queue-commands-in-batches on the spigot side?
 # This option exists because some versions of Velocity have a bug where plugin messages sent from players are treated as messages from the server.
@@ -544,7 +551,7 @@ debug: false
 
 
 # Don't touch this number please
-config-version: 70
+config-version: 71
 
 
 # This is ONLY here so that they can be moved to messages.yml. Please edit these in messages.yml!

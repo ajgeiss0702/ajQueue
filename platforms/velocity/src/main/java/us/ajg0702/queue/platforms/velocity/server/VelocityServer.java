@@ -1,5 +1,6 @@
 package us.ajg0702.queue.platforms.velocity.server;
 
+import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.PingOptions;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
@@ -34,12 +35,25 @@ public class VelocityServer implements AdaptedServer {
     public VelocityServer(RegisteredServer handle) {
         this.handle = handle;
 
-        double pingTimeout = AjQueueAPI.getInstance().getConfig().getDouble("ping-timeout");
-        pingOptions = pingTimeout > 0 ?
-                PingOptions.builder()
-                    .timeout((long) (pingTimeout * 1e3), TimeUnit.MILLISECONDS)
-                    .build()
-                : null;
+        AjQueueAPI api = AjQueueAPI.getInstance();
+
+        double pingTimeout = api.getConfig().getDouble("ping-timeout");
+        int protocolVersion = api.getConfig().getInt("ping-protocol-version");
+        PingOptions.Builder builder = PingOptions.builder();
+        if(pingTimeout > 0) {
+            builder.timeout((long) (pingTimeout * 1e3), TimeUnit.MILLISECONDS);
+        }
+        if(protocolVersion > 0) {
+            ProtocolVersion version = ProtocolVersion.getProtocolVersion(protocolVersion);
+            if(version.isUnknown()) {
+                api.getLogger().warn(
+                        "Unknown protocol version: " + protocolVersion + "! (ping-protocol-version) Velocity resolved it as " +
+                                version + " so " + version.getProtocol() +" will be used."
+                );
+            }
+            builder.version(version);
+        }
+        pingOptions = builder.build();
     }
 
     @Override
